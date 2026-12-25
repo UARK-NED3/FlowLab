@@ -85,7 +85,7 @@ def one_image_run(args):
         s = np.array(list(pool.map(lambda f: images.burst_std(tifffile.imread(folder / f)), b.file)))
     b.insert(0, "run", run)
     if man:
-        b["vapor_activity_pct"] = [images.activity(x, OUTLET) for x in s]
+        b["moving_pixel_fraction_pct"] = [images.moving_pixel_fraction(x, OUTLET) for x in s]
     else:
         rows = images.channel_rows(s[-18:])
         b["active_channel_length_pct"] = [images.active_channel_length(x, rows) for x in s]
@@ -96,7 +96,7 @@ def run_images(root, out, workers):
     with ProcessPoolExecutor(workers) as pool:
         b = list(pool.map(one_image_run, [(root, k) for k in (*MANIFOLD, *STRAIGHT)]))
     m = pd.concat(b[:3], ignore_index=True)
-    m.round(4).to_csv(out / "vapor_activity_manifold.csv", index=False)
+    m.round(4).to_csv(out / "moving_pixel_fraction_manifold.csv", index=False)
     c = pd.concat(b[3:], ignore_index=True)
     c = c.groupby(["run", "heater_power_w"], sort=False).active_channel_length_pct.mean().reset_index()
     s = pd.read_csv(out / "power_steps.csv", dtype={"run": str})
