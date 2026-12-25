@@ -26,7 +26,7 @@ WAVEFORM_OFFSET_S = 0.942            # start of the FL-121 waveform on the clock
 SETTINGS = {                         # threshold (dB), HDT, HLT, maximum duration, minimum interval (us)
     "derived_21dB": (21, 200, 300, 1e6, 0),
     "derived_30dB_4p4ms": (30, 200, 300, 1e6, 4400),
-    "derived_40dB_56p9ms": (40, 800, 1000, 5e4, 56900),
+    "derived_45dB_4p4ms": (45, 200, 300, 1e6, 4400),
 }
 
 
