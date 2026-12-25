@@ -22,7 +22,12 @@ FlowLab/
     experimental-protocols.md
     multimodal-data-collection.md
     data-analysis.md
+    images/
   src/
+    flow-boiling-ae/
+      flowlab_ae/
+      process_dataset.py
+      tests/
     combined-flow-loop-ae/
       Flow_loop_analysis_notebook2.ipynb
       example-files/
@@ -66,6 +71,15 @@ The loop supports simultaneous measurement of:
 - [Data analysis](docs/data-analysis.md) summarizes flow-rate conversion,
   heater-power alignment, heat-transfer metrics, pressure-drop spectrograms,
   and acoustic-emission feature definitions.
+
+## Flow-Boiling AE Package
+
+[`src/flow-boiling-ae`](src/flow-boiling-ae/README.md) is a Python package that
+aligns heater power, temperatures, flow rate, AE data, and camera images of a power
+ramp. It also detects hits in stored waveforms, finds the onset of boiling, and
+estimates heater power from AE data. `process_dataset.py` applies it to the
+microchannel flow-boiling dataset
+([doi:10.5281/zenodo.25616782](https://doi.org/10.5281/zenodo.25616782)).
 
 ## Existing Analysis Notebooks
 
