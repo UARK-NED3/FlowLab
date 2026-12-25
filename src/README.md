@@ -1,8 +1,10 @@
-# FlowLab Source Notebooks
+# FlowLab Source
 
-This folder contains the analysis notebooks and small example files used by
-FlowLab.
+This folder contains the analysis package, notebooks, and small example files used
+by FlowLab.
 
+- `flow-boiling-ae/`: Python package and tests for power ramps with AE, thermal,
+  and camera data.
 - `combined-flow-loop-ae/`: combined flow-loop, heater-power, and
   acoustic-emission analysis.
 - `accelerometer-labview/`: accelerometer analysis for LabVIEW-acquired data.

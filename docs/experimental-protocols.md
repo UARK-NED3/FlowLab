@@ -2,7 +2,9 @@
 
 This document summarizes the operating protocol for the microchannel
 two-phase-flow loop with acoustic-emission sensing. It is based on the October
-2025 internal SOP for the ENRC 3414 flow-loop facility.
+2025 internal SOP for the ENRC 3414 flow-loop facility, written by Ishraq
+Hossain, Daniel Curl, and Stephen Pierson. Stephen Pierson designed and built
+the facility.
 
 ## Safety Requirements
 
@@ -20,6 +22,8 @@ All users must complete local training before operating the loop. At minimum:
   safety guidance.
 
 ## Test Loop Overview
+
+![Flow loop with labeled components](images/flow-loop.jpg)
 
 The loop circulates deionized water through a closed circuit. Flow is driven by
 a D5 solar pump powered independently by a BK Precision 1550 programmable DC
@@ -46,14 +50,19 @@ and PTFE thread tape where appropriate.
 
 ## Test Section
 
+![Test section with the sensors installed](images/test-section.jpg)
+
 The test section is a three-layer assembly:
 
 - Top layer: transparent polycarbonate cover plate with inlet/outlet ports,
   thermocouple feedthroughs, and pressure-transducer ports.
 - Middle layer: insulating PEEK section containing the straight-milled
   aluminum microchannel heat sink.
-- Bottom layer: PEEK section holding a ceramic heater directly beneath the heat
-  sink.
+- Bottom layer: PEEK section holding a ceramic heater (Model Y) directly beneath
+  the heat sink.
+
+The straight-milled heat sink used in the SOP calculations is 28.326 mm wide and
+28.58 mm long, with a base area of 8.0956e-4 m^2.
 
 The ceramic heater is powered by a BK Precision 1685B DC power supply through
 PSCS software. This architecture enables simultaneous fluid delivery, heating,
@@ -62,9 +71,12 @@ access.
 
 ## Sensing System
 
-Thermal-hydraulic measurements are collected with an NI cDAQ-9178 chassis using
-NI 9219 and NI 9239 cards. The loop measures upstream/downstream pressure with
-PX2300-1BDI pressure transducers and inlet/outlet fluid temperature with
+Thermal-hydraulic measurements are collected with an NI cDAQ-9178 chassis. The
+October 2025 setup uses NI 9219 and NI 9239 cards. The water thermocouples of the
+2024 and 2025 tests in the [microchannel dataset](https://doi.org/10.5281/zenodo.25616782)
+were read by an NI 9210 card. Record the installed cards for every test, because
+the thermocouple uncertainty depends on the card. The loop measures
+upstream/downstream pressure with PX2300-1BDI pressure transducers and inlet/outlet fluid temperature with
 T-type thermocouples (TJ36-CPSS-116G-3-SB).
 
 Vibration and acoustic measurements are collected with:
@@ -89,14 +101,18 @@ Before running the experiment:
 2. Confirm the pump, inline heater, test-section heater, chiller, cDAQ, EasyAE
    DAQ, and accelerometer system are connected.
 3. Open NI MAX and verify that `cDAQ1` reports `Present`.
-4. Verify the NI cDAQ-9178 chassis and the NI cards in Mod3 and Mod4 are
-   detected.
+4. Verify that the NI cDAQ-9178 chassis and the installed NI cards report
+   `Present`. NI MAX also lists cards from earlier setups and marks them with a
+   red cross. The SOP text gives the NI 9219 in Mod3 and the NI 9239 in Mod4, and
+   its NI MAX screenshot shows the NI 9239 in Mod8. Check the slot in the VI.
 5. Open NI Package Manager and confirm that LabVIEW Run-Time Engine and
-   NI-DAQmx are installed, active, and version-compatible.
+   NI-DAQmx are installed, active, and of the same version (for example, both
+   2024 Q1). The VI may not start if they differ.
 6. Check Device Manager for the Arduino Uno COM port used by the inline heater
    PID interface.
 7. Select the same Arduino COM port in the LabVIEW VI front panel and the
-   LabVIEW MakerHub interface.
+   LabVIEW MakerHub interface. The LINX firmware wizard in MakerHub installs the
+   firmware on the Arduino.
 8. Check Device Manager or NI MAX for the heater PSU communication port used
    by PSCS.
 9. Confirm the EasyAE software reports `Hardware OK`.
@@ -184,6 +200,13 @@ temperature has stabilized.
 
 ## LabVIEW Logging Procedure
 
+![LabVIEW front panel of the flow loop](images/labview-front-panel.png)
+
+The front panel sets the file name, the sample rate, the inlet setpoint, the PID
+gains, and the overheat warning limits. The SOP screenshot shows warning limits of
+300 degC for the test-section heater and 135 degC for the inline heater. Use
+`ALL STOP` to end a run and do not use the LabVIEW abort button.
+
 After the inline heater PID setup is complete:
 
 1. Press `Run` in the LabVIEW VI front panel.
@@ -214,7 +237,8 @@ At the end of a test:
 | T-type thermocouple | DwyerOmega | TJ36-CPSS-116G-3-SB |
 | Pressure transducer | DwyerOmega | PX2300-1BDI |
 | NI cDAQ chassis | National Instruments | cDAQ-9178 |
-| NI DAQ cards | National Instruments | NI 9219, NI 9239 |
+| NI DAQ cards, October 2025 setup | National Instruments | NI 9219, NI 9239 |
+| NI thermocouple card, 2024-2025 dataset tests | National Instruments | NI 9210 |
 | Flow-rate sensor | DwyerOmega | BV1000TRN025B |
 | Pump | US Solar Pumps | D5 Solar Pump |
 | Heater power supply | BK Precision | 1685B |
@@ -228,6 +252,7 @@ At the end of a test:
 | Accelerometer | PCB Piezotronics | TLD352A56 |
 | Accelerometer | PCB Piezotronics | 621C40 |
 | Inline heater | Watlow | FLC-178 |
+| Test-section heater | Not listed in the SOP | Ceramic heater, Model Y |
 | Heat sink | Custom machined | Straight-milled aluminum microchannel |
 | External chiller | TEYU S&A | CW-5200 |
 | Tubing | McMaster | 89895K722 |

@@ -4,6 +4,10 @@ This document summarizes the core calculations used for FlowLab thermal-fluid
 and acoustic-emission analysis. Variable names are intentionally explicit so
 they can be mapped to notebook columns or experiment logs.
 
+The Python package in [`src/flow-boiling-ae`](../src/flow-boiling-ae/README.md)
+implements these calculations for power ramps and adds hit detection from
+waveforms, onset criteria, image analysis, and power estimation.
+
 ## Recommended Workflow
 
 1. Load each raw file without modifying it.
@@ -27,13 +31,30 @@ Record the values used for every analysis run:
 - Heat-loss coefficients, `a` and `b`, for the tested heat-sink/sample
   assembly.
 
-The SOP notes that the heat-loss coefficients are empirical and valid for the
-aluminum straight-milled microchannel heat-sink sample used in the documented
-tests. Do not reuse them for another geometry or material without validation.
+Values in the SOP for deionized water and the straight-milled aluminum heat sink:
+
+| Quantity | Value |
+| --- | --- |
+| Specific heat, `c_p` | 4215.7 J/(kg K) |
+| Density, `rho_l` | 958.35 kg/m^3 |
+| Latent heat, `h_fg` | 2257e3 J/kg |
+| Width, `W_hs` | 28.326e-3 m |
+| Length, `L_hs` | 28.58e-3 m |
+| Base area, `A_b` | 8.0956e-4 m^2 |
+| Heat-loss slope, `a` | 0.0344 W/K |
+| Heat-loss reference temperature, `b` | 24.695 degC |
+
+`flowlab_ae.thermal` uses properties at 95 degC (4210 J/(kg K), 961.5 kg/m^3, and
+2265e3 J/kg), the inlet temperature of the dataset tests.
+
+The heat-loss coefficients were fitted to no-flow tests of the straight-milled
+heat sink on 5 June 2024 at heater temperatures from 34 to 153 degC. Do not reuse
+them for another geometry or material without a new calibration.
 
 ## Flow-Rate Calculation
 
-When using flow-meter pulses:
+A pulse starts when the flow-meter voltage rises through 2.5 V between two
+samples. When using flow-meter pulses:
 
 ```text
 f_pulse = 1 / tau_pulse
@@ -96,18 +117,23 @@ The SOP models parasitic heat loss to the surroundings as a linear function of
 baseplate temperature:
 
 ```text
-Q_loss = a T_base + b
+Q_loss = a (T_base - b)
 Q_net = P_aligned - Q_loss
 ```
 
 where:
 
 - `Q_loss` is empirical heat loss to surroundings.
-- `T_base` is baseplate temperature.
+- `T_base` is baseplate temperature. The heater thermocouple was used for the
+  calibration and the dataset tests.
+- `a` is the slope in W/K, and `b` is the temperature at which the loss is zero.
 - `Q_net` is the electrical input that reaches the coolant/test section after
   losses.
 
-Use the same temperature units used to fit `a` and `b`.
+Use the same temperature units used to fit `a` and `b`. An earlier version of this
+page and the SOP omitted the parentheses. To calibrate another heat sink, apply
+several small heater powers without water, wait for a steady heater temperature,
+and use `flowlab_ae.thermal.fit_heat_loss`.
 
 ## Thermal Metrics
 
@@ -151,6 +177,17 @@ Interpret `x_out` only when boiling is physically expected and the assumptions
 behind `Q_lat` are valid. Negative `Q_lat` or `x_out` values usually indicate
 single-phase sensible heating, heat-loss/model mismatch, transient storage, or
 alignment/calibration issues.
+
+After the onset of boiling, the outlet thermocouple reads a mixture of water and
+vapor, and a small temperature error becomes a large error in `x_out`. The
+equilibrium quality uses the saturation temperature instead of `T_out`:
+
+```text
+x_e = (Q_net - m_dot c_p (T_sat - T_in)) / (m_dot h_fg)
+```
+
+A negative `x_e` means that the mean outlet state is subcooled. Report the assumed
+`T_sat`.
 
 ## Pressure Drop
 
@@ -204,6 +241,42 @@ SOP are:
 When analyzing AE data, report threshold settings, preamplifier/gain settings,
 sensor mounting condition, acquisition mode, and whether features come from
 hit-based, time-based, or waveform-streaming exports.
+
+## Hit Rate And ASL During Boiling
+
+- **Hit rate:** hits per second. It increases at the onset of boiling when the
+  threshold is above the single-phase background, and it then reaches a maximum
+  set by the acquisition system. Do not interpret it as a bubble frequency.
+- **ASL:** sampled at a fixed interval and independent of the threshold. It keeps
+  responding after the hit rate has reached its maximum.
+
+The onset functions use these criteria:
+
+| Data | Onset |
+| --- | --- |
+| Power steps | First step above a limit that is held for three consecutive steps |
+| Time series | First time at which the signal exceeds the limit in 90% of the next 20 s |
+
+The limits used with the dataset are 10% of the maximum hit rate and an ASL 3 dB
+above its average before boiling.
+
+`flowlab_ae.hits.detect_hits` applies the threshold, HDT, HLT, and maximum duration
+to a stored waveform. Use it to test other settings without repeating a test.
+
+## Moving Vapor From High-Speed Images
+
+The standard deviation of each pixel over a burst of eight frames (0.16 to 0.2 s)
+shows where the image changes. A pixel is active when its standard deviation
+exceeds a limit above the noise before heating, 9 gray levels in the dataset
+tests. The method finds moving interfaces. It misses stationary vapor and does not
+give a void fraction.
+
+## Power Estimation
+
+Test every model on a ramp that was left out of the fit. Windows from one ramp are
+correlated, and a random split of windows gives an error that is too small. A fit
+applies only to the flow rate, sensor installation, and acquisition settings used
+in its calibration.
 
 ## Cross-Modal Analysis Ideas
 
