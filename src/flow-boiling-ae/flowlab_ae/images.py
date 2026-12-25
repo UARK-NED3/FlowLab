@@ -1,6 +1,6 @@
 """Moving vapor from short bursts of high-speed frames.
 
-A pixel is active when the standard deviation of its gray level over a burst exceeds
+A pixel is moving when the standard deviation of its gray level over a burst exceeds
 a limit set above the noise before heating. The method detects moving liquid-vapor
 interfaces. It does not detect stationary vapor and is not a void fraction.
 """
@@ -10,7 +10,7 @@ import struct
 
 import numpy as np
 
-ACTIVE_LIMIT = 9.0   # gray levels, 10-bit images
+MOVING_LIMIT = 9.0   # gray levels, 10-bit images
 
 
 def read_cine_burst(path, first: int, count: int = 8, stride: int = 1) -> np.ndarray:
@@ -40,8 +40,8 @@ def burst_std(frames) -> np.ndarray:
     return np.asarray(frames, np.float32).std(0, ddof=1)
 
 
-def activity(std, roi=np.s_[:, :], limit=ACTIVE_LIMIT) -> float:
-    """Percentage of active pixels in a region of interest."""
+def moving_pixel_fraction(std, roi=np.s_[:, :], limit=MOVING_LIMIT) -> float:
+    """Moving-pixel fraction: percentage of moving pixels in a region of interest."""
     return float((np.asarray(std)[roi] > limit).mean() * 100)
 
 
@@ -49,7 +49,7 @@ def channel_rows(std, first_row=150.0, pitch=11.45, channels=28, columns=slice(2
     """Locate the channel centerlines from bursts with vigorous boiling (n, rows, columns).
 
     The channel pitch in pixels is known from the image scale. The offset is the one that
-    gives the largest difference in activity between the channels and the walls.
+    gives the largest difference in pixel motion between the channels and the walls.
     """
     q = np.asarray(std, np.float32)[:, :, columns].mean((0, 2))
     n = np.arange(channels)
@@ -62,8 +62,8 @@ def channel_rows(std, first_row=150.0, pitch=11.45, channels=28, columns=slice(2
     return first_row + shift + pitch * n
 
 
-def active_channel_length(std, rows, segments=None, segment_px=11, share=.25, limit=ACTIVE_LIMIT) -> float:
-    """Percentage of channel length with moving vapor. One segment is about 1 mm long."""
+def active_channel_length(std, rows, segments=None, segment_px=11, share=.25, limit=MOVING_LIMIT) -> float:
+    """Vapor-active channel length: percentage of channel length with moving vapor. One segment is about 1 mm long."""
     if segments is None:
         segments = np.arange(82, 404, 11.5).astype(int)
     on = np.asarray(std) > limit

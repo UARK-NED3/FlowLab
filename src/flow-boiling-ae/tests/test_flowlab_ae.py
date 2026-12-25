@@ -160,11 +160,11 @@ class Reduction(unittest.TestCase):
         s = ramps.power_steps(d)
         self.assertEqual((s.power.tolist(), s.asl.tolist(), s.hit_rate.tolist()), ([30, 60], [0, 7], [2, 2]))
 
-    def test_vapor_activity(self):
+    def test_moving_pixel_fraction(self):
         rng = np.random.default_rng(0)
         f = 300 + rng.normal(0, 3, (8, 40, 60))
         f[::2, :, 30:] += 60
-        self.assertAlmostEqual(images.activity(images.burst_std(f)), 50, delta=1)
+        self.assertAlmostEqual(images.moving_pixel_fraction(images.burst_std(f)), 50, delta=1)
 
     def test_active_channel_length(self):
         rows = 150 + 11.45 * np.arange(28)

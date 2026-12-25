@@ -266,10 +266,12 @@ to a stored waveform. Use it to test other settings without repeating a test.
 ## Moving Vapor From High-Speed Images
 
 The standard deviation of each pixel over a burst of eight frames (0.16 to 0.2 s)
-shows where the image changes. A pixel is active when its standard deviation
+shows where the image changes. A pixel is moving when its standard deviation
 exceeds a limit above the noise before heating, 9 gray levels in the dataset
-tests. The method finds moving interfaces. It misses stationary vapor and does not
-give a void fraction.
+tests. The moving-pixel fraction is the percentage of moving pixels in a region of
+interest. The vapor-active channel length is the percentage of the channel length
+that contains moving vapor. The method finds moving interfaces. It misses
+stationary vapor and does not give a void fraction.
 
 ## Power Estimation
 
